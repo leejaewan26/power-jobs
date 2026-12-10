@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전력전자 채용 일람</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#FFFFFF; --soft:#F7F7F8; --fg:#171719; --sub:#46474C; --dim:#70737C; --faint:#AEB0B6;
+    --line:#E8E8EA; --accent:#1F5EFF; --accent-soft:#EEF4FF; --accent-line:#C9DBFF;
+    --ok:#0E9F6E; --warn:#C27800; --hot:#E5484D; --shadow:0 8px 28px rgba(23,23,25,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141416; --soft:#1D1D20; --fg:#F2F2F3; --sub:#C8C9CD; --dim:#9A9CA3; --faint:#5F6168;
+      --line:#2C2C30; --accent:#6E9BFF; --accent-soft:#1A2238; --accent-line:#2E3F6B;
+      --ok:#4FD1A1; --warn:#F0B44C; --hot:#FF7A7E; --shadow:0 8px 28px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141416; --soft:#1D1D20; --fg:#F2F2F3; --sub:#C8C9CD; --dim:#9A9CA3; --faint:#5F6168;
+    --line:#2C2C30; --accent:#6E9BFF; --accent-soft:#1A2238; --accent-line:#2E3F6B;
+    --ok:#4FD1A1; --warn:#F0B44C; --hot:#FF7A7E; --shadow:0 8px 28px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--fg);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.55}
+  a{color:inherit; text-decoration:none}
+  button{font:inherit; color:inherit; cursor:pointer}
+  [hidden]{display:none !important}
+  .inner{max-width:1100px; margin:0 auto; padding:0 20px}
+
+  /* ── 상단 바 ── */
+  .top{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--line)}
+  .bar{display:flex; align-items:center; gap:28px; height:64px}
+  .brand{display:flex; align-items:center; gap:8px; font-weight:800; font-size:20px; letter-spacing:-.6px; flex:none}
+  .brand svg{width:26px; height:26px}
+  .menu{display:flex; gap:30px; flex:1; overflow-x:auto; scrollbar-width:none}
+  .menu::-webkit-scrollbar{display:none}
+  .menu a{font-size:15px; font-weight:700; color:var(--fg); white-space:nowrap; padding:21px 0 18px; border-bottom:3px solid transparent}
+  .menu a[aria-current="page"]{border-bottom-color:var(--accent); color:var(--accent)}
+  .tools{display:flex; align-items:center; gap:8px; flex:none}
+  .search{display:flex; align-items:center; gap:6px; border:1px solid transparent; border-radius:10px; padding:0 4px}
+  .search.open{border-color:var(--line); background:var(--soft)}
+  .search input{width:0; padding:0; border:0; background:none; color:var(--fg); font:inherit; font-size:14px; outline:none; transition:width .18s}
+  .search.open input{width:170px; padding:8px 4px}
+  .iconbtn{background:none; border:0; padding:8px; border-radius:10px; display:grid; place-items:center}
+  .iconbtn:hover{background:var(--soft)}
+  .iconbtn svg{width:22px; height:22px}
+  .pill{border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13px; font-weight:600; color:var(--dim); white-space:nowrap}
+
+  /* ── 홈 ── */
+  .hero{display:flex; justify-content:center; padding:52px 0 44px}
+  .hero a{display:flex; align-items:center; gap:12px; padding:14px 26px; border:1.5px solid var(--accent-line);
+    border-radius:16px; background:linear-gradient(180deg,var(--accent-soft),var(--bg)); font-size:17px; font-weight:600;
+    box-shadow:0 2px 10px rgba(31,94,255,.08)}
+  .hero a:hover{border-color:var(--accent)}
+  .hero svg{width:22px; height:22px; flex:none}
+  .quick{display:flex; gap:8px; justify-content:space-between; overflow-x:auto; scrollbar-width:none; padding-bottom:8px}
+  .quick::-webkit-scrollbar{display:none}
+  .quick button{background:none; border:0; padding:10px 4px; width:96px; flex:none; display:flex; flex-direction:column; align-items:center; gap:10px;
+    border-radius:14px; color:var(--dim); font-size:14px; font-weight:500; line-height:1.35; text-align:center; word-break:keep-all; position:relative}
+  .quick button:hover{background:var(--soft); color:var(--fg)}
+  .quick svg{width:58px; height:58px}
+  .quick .cnt{position:absolute; top:6px; right:14px; min-width:20px; height:20px; padding:0 6px; border-radius:10px;
+    background:var(--hot); color:#fff; font-size:11px; font-weight:700; display:grid; place-items:center}
+
+  .sec{padding-top:56px}
+  .sec-h{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+  .sec-h h2{font-size:24px; font-weight:800; letter-spacing:-.6px; margin:0; flex:1}
+  .sec-h .more{font-size:14px; color:var(--dim); font-weight:500; background:none; border:0; padding:6px}
+  .sec-h .more:hover{color:var(--fg)}
+  .arrows{display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .arrows button{background:none; border:0; padding:7px 10px; display:grid; place-items:center}
+  .arrows button:hover{background:var(--soft)}
+  .arrows svg{width:18px; height:18px}
+  .row{display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; padding:2px 2px 10px; margin:0 -2px}
+  .row::-webkit-scrollbar{display:none}
+  .row > *{scroll-snap-align:start; flex:0 0 auto}
+
+  /* 회사 카드 */
+  .cc{width:290px; height:150px; border:0; border-radius:16px; padding:0 26px; text-align:left; color:#fff;
+    display:flex; flex-direction:column; justify-content:center; gap:6px; position:relative; overflow:hidden}
+  .cc::after{content:""; position:absolute; right:-40px; top:-40px; width:190px; height:190px; border-radius:50%; background:rgba(255,255,255,.12)}
+  .cc::before{content:""; position:absolute; right:30px; bottom:-70px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.08)}
+  .cc b{font-size:22px; font-weight:800; letter-spacing:-.5px; position:relative; z-index:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .cc span{font-size:14px; opacity:.9; position:relative; z-index:1}
+  .cc:hover{filter:brightness(1.07)}
+
+  /* 공고 카드 */
+  .jc{width:246px; position:relative}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:28px 18px}
+  .grid .jc{width:auto}
+  .jc-main{display:block; width:100%; background:none; border:0; padding:0; text-align:left}
+  .ban{aspect-ratio:3/2; border-radius:12px; position:relative; overflow:hidden; color:#fff; display:flex; align-items:flex-end; padding:14px 16px}
+  .ban::after{content:""; position:absolute; right:-30px; bottom:-46px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.13)}
+  .ban .wm{font-size:19px; font-weight:800; letter-spacing:-.4px; line-height:1.25; position:relative; z-index:1; max-width:calc(100% - 60px);
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .ban .bdg{position:absolute; left:14px; top:12px; font-size:13px; font-weight:700; z-index:1; text-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .ban .glyph{position:absolute; right:12px; bottom:12px; width:54px; height:54px; opacity:.3; z-index:0}
+  .jc.closed .ban{filter:grayscale(1); opacity:.55}
+  .jc.closed .ttl, .jc.closed .co{color:var(--faint)}
+  .jc-main:hover .ban{filter:brightness(1.06)}
+  .jc.closed .jc-main:hover .ban{filter:grayscale(1) brightness(1.06)}
+  .bm{position:absolute; right:8px; top:6px; z-index:2; background:none; border:0; padding:6px; color:#fff; display:grid; place-items:center}
+  .bm svg{width:24px; height:24px; filter:drop-shadow(0 1px 4px rgba(0,0,0,.3))}
+  .bm[aria-pressed="true"] svg path{fill:#fff}
+  .ttl{font-size:17px; font-weight:700; letter-spacing:-.3px; line-height:1.4; margin:12px 2px 4px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .co{font-size:14px; color:var(--dim); margin:0 2px}
+  .mini{display:flex; flex-wrap:wrap; gap:4px; margin:8px 2px 0}
+  .tag{font-size:12px; font-weight:600; padding:3px 8px; border-radius:6px; background:var(--soft); color:var(--sub); white-space:nowrap}
+  .tag.go{color:var(--ok)} .tag.hot{color:var(--hot)} .tag.ms{color:var(--accent)} .tag.warn{color:var(--warn)}
+
+  /* ── 목록 화면 ── */
+  .page-h{padding:44px 0 6px}
+  .page-h h1{font-size:30px; font-weight:800; letter-spacing:-.8px; margin:0 0 6px}
+  .page-h p{margin:0; color:var(--dim); font-size:15px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 10px}
+  .chip{border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:7px 14px; font-size:14px; font-weight:500}
+  .chip[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg); font-weight:700}
+  .chip .n{opacity:.55; margin-left:5px; font-size:12px}
+  .toggles{display:flex; flex-wrap:wrap; gap:8px 20px; font-size:14px; color:var(--sub); align-items:center}
+  .toggles label{display:flex; gap:6px; align-items:center; cursor:pointer}
+  .active{display:inline-flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent); border:0; border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600}
+  .count{font-size:14px; color:var(--dim); margin:18px 0 20px}
+  .empty{padding:60px 0; color:var(--dim); text-align:center; grid-column:1/-1}
+
+  table.past{width:100%; border-collapse:collapse; font-size:14px}
+  table.past th, table.past td{text-align:left; padding:11px 8px; border-bottom:1px solid var(--line); vertical-align:top}
+  table.past th{font-size:12px; color:var(--dim); font-weight:600}
+  .scroll{overflow-x:auto}
+  .guide h3{font-size:18px; font-weight:800; margin:30px 0 8px}
+  .guide ul{margin:0; padding-left:20px} .guide li{margin:5px 0; font-size:15px; color:var(--sub)}
+
+  /* ── 내 프로필 ── */
+  .fld{display:block; margin-top:18px}
+  .fld > span{display:block; font-size:13px; font-weight:700; color:var(--sub); margin-bottom:7px}
+  .fld input, .fld textarea{width:100%; padding:12px 14px; background:var(--soft); color:var(--fg); border:1px solid var(--line);
+    border-radius:10px; font:inherit; font-size:15px; line-height:1.55}
+  .fld textarea{min-height:120px; resize:vertical}
+  .fld input:focus, .fld textarea:focus{outline:none; border-color:var(--accent); background:var(--bg)}
+  .fld small{display:block; margin-top:6px; font-size:12px; color:var(--dim)}
+  .pgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px}
+  .pc{border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:8px; background:var(--bg); text-align:left}
+  .pc h3{margin:0; font-size:18px; font-weight:800; letter-spacing:-.3px; line-height:1.35}
+  .pc .per{font-size:13px; color:var(--dim)}
+  .pc p{margin:0; font-size:14px; color:var(--sub); white-space:pre-wrap}
+  .pc .miss{color:var(--warn); font-weight:600}
+  .pc .mini{margin:2px 0 0}
+  .pc .acts{display:flex; gap:4px; margin-top:auto; padding-top:10px}
+  .pc .acts button{background:none; border:0; padding:5px 9px; font-size:13px; color:var(--dim); border-radius:6px}
+  .pc .acts button:hover{background:var(--soft); color:var(--fg)}
+  .pc.add{border-style:dashed; align-items:center; justify-content:center; min-height:150px; color:var(--dim); font-weight:700; font-size:15px}
+  .pc.add:hover{border-color:var(--accent); color:var(--accent)}
+  .saved{font-size:13px; color:var(--dim)}
+  .recbar{display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin-top:32px; padding:20px 22px; border-radius:16px;
+    background:var(--accent-soft); border:1px solid var(--accent-line)}
+  .recbar p{margin:0; flex:1; min-width:220px; font-size:15px; font-weight:600}
+  .rec{display:flex; flex-direction:column}
+  .rec .jc{width:auto}
+  .row > .rec{width:246px}
+  .rec .why{margin:10px 2px 0; padding:10px 12px; border-radius:10px; background:var(--accent-soft)}
+  .rec .why .mini{margin:0}
+  .rec .why p{margin:6px 0 0; font-size:12px; line-height:1.5; color:var(--sub)}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 22px; border-radius:10px; border:1px solid var(--line);
+    background:var(--bg); font-size:15px; font-weight:700}
+  .btn.pri{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn:disabled{opacity:.45; cursor:default}
+  .card{border:1px solid var(--line); border-left:4px solid var(--fg); border-radius:12px; padding:18px 20px; margin-top:26px}
+  .card .tg{font-size:12px; font-weight:800; letter-spacing:1.5px; color:var(--dim); margin-bottom:8px}
+  .card .bd{font-size:16px; line-height:1.75; white-space:pre-wrap}
+  .card.askback{border-left-color:var(--accent); background:var(--accent-soft)} .card.askback .tg{color:var(--accent)}
+  .note{color:var(--faint); font-size:12px; line-height:1.8; margin-top:20px}
+
+  /* ── 상세 창 ── */
+  dialog{border:0; padding:0; border-radius:20px; width:min(640px, calc(100vw - 24px)); max-height:min(86vh, 820px);
+    background:var(--bg); color:var(--fg); box-shadow:var(--shadow)}
+  dialog::backdrop{background:rgba(10,10,12,.5)}
+  .dl-ban{padding:26px 28px 22px; color:#fff; position:relative; overflow:hidden}
+  .dl-ban::after{content:""; position:absolute; right:-50px; top:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,.12)}
+  .dl-ban .c{font-size:14px; font-weight:600; opacity:.92; position:relative; z-index:1}
+  .dl-ban h3{font-size:23px; font-weight:800; letter-spacing:-.5px; line-height:1.35; margin:6px 40px 0 0; position:relative; z-index:1}
+  .dl-x{position:absolute; right:14px; top:14px; z-index:2; background:rgba(0,0,0,.18); border:0; color:#fff; width:34px; height:34px; border-radius:50%; display:grid; place-items:center}
+  .dl-x svg{width:18px; height:18px}
+  .dl-body{padding:20px 28px 8px}
+  .dl-body .mini{margin:0 0 16px}
+  .dl-body p{margin:0 0 10px; font-size:15px}
+  .dl-body .fit{color:var(--accent); font-weight:600}
+  dl.meta{display:grid; grid-template-columns:max-content 1fr; gap:8px 18px; margin:18px 0 0; font-size:14px;
+    border-top:1px solid var(--line); padding-top:18px}
+  dl.meta dt{color:var(--dim)} dl.meta dd{margin:0; color:var(--sub)}
+  dl.meta a{color:var(--accent); text-decoration:underline; text-underline-offset:3px}
+  .dl-foot{display:flex; gap:10px; padding:18px 28px 24px; position:sticky; bottom:0; background:var(--bg)}
+  .dl-foot .btn.pri{flex:1}
+  .src{font-size:12px; color:var(--faint); margin-top:14px}
+
+  .fab{position:fixed; right:28px; bottom:28px; z-index:15; width:62px; height:62px; border-radius:50%; border:0;
+    background:var(--fg); color:var(--bg); display:grid; place-items:center; box-shadow:var(--shadow)}
+  .fab svg{width:28px; height:28px}
+  footer{margin-top:80px; border-top:1px solid var(--line); padding:26px 0 90px; color:var(--faint); font-size:12px; line-height:1.8}
+
+  @media (max-width:760px){
+    .bar{flex-wrap:wrap; height:auto; gap:0 12px; padding-top:10px}
+    .brand{flex:1; font-size:18px} .menu{order:3; flex:0 0 100%; gap:22px} .menu a{padding:12px 0 10px; font-size:14px}
+    .pill{display:none} .search.open input{width:120px}
+    .hero{padding:30px 0 26px} .hero a{font-size:15px; padding:12px 18px}
+    .quick{justify-content:flex-start} .quick button{width:80px; font-size:13px} .quick svg{width:48px; height:48px}
+    .sec{padding-top:40px} .sec-h h2{font-size:20px} .arrows{display:none}
+    .cc{width:240px; height:128px} .cc b{font-size:19px}
+    .jc, .row > .rec{width:200px} .grid{grid-template-columns:repeat(2,1fr); gap:22px 12px} .ttl{font-size:15px}
+    .page-h h1{font-size:24px} dl.meta{grid-template-columns:1fr; gap:2px} dl.meta dt{margin-top:8px}
+    .fab{right:16px; bottom:16px; width:54px; height:54px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner bar">
+    <a class="brand" href="#home" aria-label="전력전자 채용 일람 홈">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1F5EFF"/><path d="M18.500 5 8.500 18h6.200L13 27l10.500-13.500H17z" fill="#fff"/></svg>
+      <span>전력전자 채용</span>
+    </a>
+    <nav class="menu" aria-label="주 메뉴">
+      <a href="#home" data-v="home">홈</a>
+      <a href="#jobs" data-v="jobs">채용 공고</a>
+      <a href="#scholar" data-v="scholar">산학장학생</a>
+      <a href="#profile" data-v="profile">내 프로필</a>
+      <a href="#guide" data-v="guide">안내</a>
+    </nav>
+    <div class="tools">
+      <div class="search" id="searchBox">
+        <button class="iconbtn" id="searchBtn" aria-label="검색">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.800-3.800"/></svg>
+        </button>
+        <input id="searchIn" type="search" placeholder="회사·직무 검색" aria-label="회사·직무 검색">
+      </div>
+      <span class="pill" id="updated"></span>
+    </div>
+  </div>
+</header>
+
+<main class="inner">
+
+  <!-- 홈 -->
+  <section id="v-home">
+    <div class="hero">
+      <a href="#profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-linecap="round"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/></svg>
+        <span>프로젝트를 정리해 두면 맞는 공고를 추천해 드려요</span>
+      </a>
+    </div>
+    <div class="quick" id="quick"></div>
+
+    <div class="sec" id="s-rec" hidden>
+      <div class="sec-h"><h2>내 프로젝트와 맞는 공고</h2><button class="more" data-go="profile">프로필 보기</button>
+        <div class="arrows"><button data-dir="-1" aria-label="이전"></button><button data-dir="1" aria-label="다음"></button></div></div>
+      <div class="row" id="r-rec"></div>
+    </div>
+
+    <div class="sec" id="s-co">
+      <div class="sec-h"><h2>지금 공고가 열린 회사</h2>
+        <div class="arrows"><button data-dir="-1" aria-label="이전"></button><button data-dir="1" aria-label="다음"></button></div></div>
+      <div class="row" id="r-co"></div>
+    </div>
+    <div class="sec" id="s-soon">
+      <div class="sec-h"><h2>마감이 가까운 공고</h2><button class="more" data-go="soon">전체보기</button>
+        <div class="arrows"><button data-dir="-1" aria-label="이전"></button><button data-dir="1" aria-label="다음"></button></div></div>
+      <div class="row" id="r-soon"></div>
+    </div>
+    <div class="sec" id="s-now">
+      <div class="sec-h"><h2>석사 졸업 후 바로 지원할 수 있는 공고</h2><button class="more" data-go="now">전체보기</button>
+        <div class="arrows"><button data-dir="-1" aria-label="이전"></button><button data-dir="1" aria-label="다음"></button></div></div>
+      <div class="row" id="r-now"></div>
+    </div>
+    <div class="sec" id="s-sch">
+      <div class="sec-h"><h2>다음에 열릴 산학장학생</h2><button class="more" data-go="scholar">전체보기</button>
+        <div class="arrows"><button data-dir="-1" aria-label="이전"></button><button data-dir="1" aria-label="다음"></button></div></div>
+      <div class="row" id="r-sch"></div>
+    </div>
+  </section>
+
+  <!-- 채용 공고 -->
+  <section id="v-jobs" hidden>
+    <div class="page-h"><h1>채용 공고</h1><p>신입·인턴, 그리고 석사 2년을 경력으로 쳐서 지원할 수 있는 공고입니다.</p></div>
+    <div class="chips" id="areaChips"></div>
+    <div class="toggles">
+      <label><input type="checkbox" id="onlyNow"> 졸업 후 바로 지원 가능만</label>
+      <label><input type="checkbox" id="showClosed"> 마감 공고도 보기</label>
+      <label><input type="checkbox" id="bmOnly"> 북마크만</label>
+      <span id="activeFilters"></span>
+    </div>
+    <p class="count" id="jobCount"></p>
+    <div class="grid" id="jobGrid"></div>
+  </section>
+
+  <!-- 산학장학생 -->
+  <section id="v-scholar" hidden>
+    <div class="page-h"><h1>산학장학생</h1><p>석사 과정 동안 회사가 장학금을 주고, 졸업 뒤 입사하는 제도입니다.</p></div>
+    <div class="sec" style="padding-top:26px"><div class="sec-h"><h2>지금·곧 열리는 모집</h2></div><div class="grid" id="schGrid"></div></div>
+    <div class="sec"><div class="sec-h"><h2>지난 회차</h2></div>
+      <p style="margin:-8px 0 12px; color:var(--dim); font-size:14px">언제쯤 모집하는지 감을 잡는 용도입니다. 줄을 누르면 자세히 볼 수 있습니다.</p>
+      <div class="scroll"><table class="past" id="pastTable"></table></div></div>
+  </section>
+
+  <!-- 내 프로필 -->
+  <section id="v-profile" hidden>
+    <div class="page-h"><h1>내 프로필</h1><p id="profDesc"></p></div>
+    <label class="fld" style="max-width:720px"><span>한 줄 소개</span>
+      <input id="pIntro" type="text" maxlength="120" placeholder="예) 전력전자 석사 진학 예정. DC/DC 컨버터 제어에 관심이 많아요."></label>
+    <div class="fld"><span>관심 분야</span><div class="chips" id="pAreas" style="margin:0"></div></div>
+    <div class="sec" style="padding-top:40px">
+      <div class="sec-h"><h2>내 프로젝트</h2><span class="saved" id="savedAt"></span></div>
+      <div class="pgrid" id="projGrid"></div>
+    </div>
+    <div class="recbar"><p>프로젝트에서 한 일과 업무가 겹치는 공고를 골라 드려요.</p><button class="btn pri" id="recBtn">맞는 공고 추천 받기</button></div>
+    <div id="recOut"></div>
+    <p class="note">프로필은 이 브라우저에만 저장됩니다. 추천을 받을 때만 AI 에 보내고, 서버에는 남기지 않습니다. 사람 이름·연락처·학번은 적지 마세요.<br>
+    AI 추천은 참고용입니다. 겹치는 말만으로 정하지 말고, 지원 전에 공고 원문을 꼭 확인하세요.</p>
+  </section>
+
+  <!-- 안내 -->
+  <section id="v-guide" hidden>
+    <div class="page-h"><h1>안내</h1><p>이 사이트가 무엇을 어떤 기준으로 모았는지 적었습니다.</p></div>
+    <div class="guide" id="guide"></div>
+  </section>
+
+  <footer>공고 내용은 원문에서 옮겼고, 「추정」이 붙은 값은 공개 자료로 짐작한 것입니다. 지원 전에 원문 링크에서 직접 확인하세요.</footer>
+</main>
+
+<button class="fab" id="fab" aria-label="내 프로필과 공고 추천 열기">
+  <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.200"/><path d="M3.800 20.500c.600-4.300 4-6.700 8.200-6.700s7.600 2.400 8.200 6.700a1.300 1.300 0 0 1-1.300 1.500H5.100a1.300 1.300 0 0 1-1.300-1.500z"/></svg>
+</button>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) el.append(k.nodeType ? k : String(k));
+  return el;
+}
+// 아이콘은 이 파일에 직접 적어 둔 그림만 쓴다 (자료에서 온 글은 절대 innerHTML 로 넣지 않는다)
+function svg(markup, cls) { const s = document.createElement("span"); s.innerHTML = markup; const el = s.firstElementChild; if (cls) el.setAttribute("class", cls); el.setAttribute("aria-hidden", "true"); return el; }
+const safeUrl = (u) => (typeof u === "string" && /^https?:\/\//.test(u)) ? u : null;
+
+const ICON = {
+  all: '<svg viewBox="0 0 64 64"><path d="M32 8 56 21 32 34 8 21z" fill="#2F6BFF"/><path d="M8 30l24 13 24-13v6L32 49 8 36z" fill="#6E9BFF"/><path d="M8 41l24 13 24-13v6L32 60 8 47z" fill="#B5CCFF"/></svg>',
+  dcdc: '<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="14" fill="#FFE7A8"/><path d="M36 10 18 36h12l-3 18 19-27H34z" fill="#FF9F0A"/></svg>',
+  inv: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#E6DBFF" stroke="#8B5CF6" stroke-width="4"/><path d="M16 32c4-12 10-12 16 0s12 12 16 0" fill="none" stroke="#6D3BE8" stroke-width="4" stroke-linecap="round"/></svg>',
+  ess: '<svg viewBox="0 0 64 64"><rect x="26" y="6" width="12" height="7" rx="2" fill="#17A363"/><rect x="14" y="11" width="36" height="46" rx="9" fill="#C9F2DC"/><rect x="20" y="33" width="24" height="18" rx="4" fill="#22C277"/><rect x="20" y="20" width="24" height="9" rx="4" fill="#7FE0AE"/></svg>',
+  ev: '<svg viewBox="0 0 64 64"><rect x="14" y="46" width="9" height="9" rx="2.500" fill="#B93A30"/><rect x="41" y="46" width="9" height="9" rx="2.500" fill="#B93A30"/><path d="M10 38c0-5 3-8 7-9l5-11c1-3 4-5 7-5h6c3 0 6 2 7 5l5 11c4 1 7 4 7 9v8a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#FF6B5E"/><path d="M22 28l3-8c.500-1 1.500-2 3-2h8c1.500 0 2.500 1 3 2l3 8z" fill="#FFD9D4"/><circle cx="19" cy="39" r="3.600" fill="#fff"/><circle cx="45" cy="39" r="3.600" fill="#fff"/></svg>',
+  chip: '<svg viewBox="0 0 64 64"><path d="M22 6v10M32 6v10M42 6v10M22 48v10M32 48v10M42 48v10M6 22h10M6 32h10M6 42h10M48 22h10M48 32h10M48 42h10" stroke="#9AA5FF" stroke-width="4" stroke-linecap="round"/><rect x="14" y="14" width="36" height="36" rx="8" fill="#5B6CFF"/><rect x="23" y="23" width="18" height="18" rx="4" fill="#C9CFFF"/></svg>',
+  dc: '<svg viewBox="0 0 64 64"><rect x="10" y="8" width="44" height="14" rx="5" fill="#19B7D8"/><rect x="10" y="25" width="44" height="14" rx="5" fill="#5FD2EA"/><rect x="10" y="42" width="44" height="14" rx="5" fill="#B4ECF7"/><circle cx="18" cy="15" r="2.500" fill="#fff"/><circle cx="18" cy="32" r="2.500" fill="#fff"/><circle cx="18" cy="49" r="2.500" fill="#fff"/><path d="M28 15h18M28 32h18M28 49h18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>',
+  etc: '<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="14" fill="#E3E6EC"/><circle cx="20" cy="32" r="4.500" fill="#8A93A6"/><circle cx="32" cy="32" r="4.500" fill="#8A93A6"/><circle cx="44" cy="32" r="4.500" fill="#8A93A6"/></svg>',
+  sch: '<svg viewBox="0 0 64 64"><path d="M16 33v12c0 4 7 8 16 8s16-4 16-8V33l-16 9z" fill="#FFA6BF"/><path d="M32 11 4 26l28 15 28-15z" fill="#FF5C8A"/><path d="M56 28v14" stroke="#C7305C" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="45" r="3.500" fill="#C7305C"/></svg>',
+  bm: '<svg viewBox="0 0 64 64"><rect x="22" y="14" width="32" height="42" rx="6" fill="#FFC56B"/><path d="M12 12a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v42L28 44 12 54z" fill="#FF8A1F"/></svg>',
+  me: '<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="14" fill="#BFF0EA"/><circle cx="32" cy="25" r="8.500" fill="#12B5A6"/><path d="M17 50c1-8 7-12 15-12s14 4 15 12a3 3 0 0 1-3 3.500H20a3 3 0 0 1-3-3.500z" fill="#12B5A6"/></svg>',
+  bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21l-6-4.500L6 21z"/></svg>',
+  left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 6-6 6 6 6"/></svg>',
+  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+};
+// 분야 → 아이콘·배너 색 (분야 이름에 들어 있는 말로 고른다)
+const AREA_STYLE = [
+  [/DC\/DC|전원 설계|SMPS/, "dcdc", "linear-gradient(135deg,#FFB547,#F4730B)"],
+  [/인버터·모터|모터/, "inv", "linear-gradient(135deg,#9B72F8,#5B36D6)"],
+  [/ESS|계통/, "ess", "linear-gradient(135deg,#2BC98A,#0C8554)"],
+  [/차량|전장/, "ev", "linear-gradient(135deg,#FF7A6B,#D2353A)"],
+  [/반도체/, "chip", "linear-gradient(135deg,#6C7BFF,#3540BD)"],
+  [/데이터센터|서버/, "dc", "linear-gradient(135deg,#2CC3E0,#0A789C)"],
+];
+function areaStyle(a) { for (const [re, icon, bg] of AREA_STYLE) if (re.test(a || "")) return { icon, bg }; return { icon: "etc", bg: "linear-gradient(135deg,#8A93A6,#4C5567)" }; }
+const CO_BG = ["linear-gradient(120deg,#4A5A66,#1F2A33)", "linear-gradient(120deg,#E5383B,#9D0208)", "linear-gradient(120deg,#2B1D14,#0D1B2A)",
+  "linear-gradient(120deg,#1F5EFF,#0B2A8A)", "linear-gradient(120deg,#B89B7A,#7D6347)", "linear-gradient(120deg,#0E8F6E,#07503E)",
+  "linear-gradient(120deg,#7B3FE4,#3B1A8C)", "linear-gradient(120deg,#F4730B,#A63C00)"];
+
+// ── 날짜 ─────────────────────────────────────────
+const NOW = new Date(), DAY = 86400000, TWO_YEARS = 730 * DAY;
+function parseD(s) { if (!s) return null; const d = new Date(s); return isNaN(d) ? null : d; }
+function isClosed(x) { if (x.closed === true) return true; const d = parseD(x.deadline); return d ? d < NOW : false; }
+function dnum(d) { const k = (t) => Math.floor((t.getTime() + 9 * 3600000) / DAY); return k(d) - k(NOW); }
+function dday(d) { const n = dnum(d); return n === 0 ? "오늘 마감" : `D-${n}`; }
+function fmtD(d) {
+  const k = new Date(d.getTime() + 9 * 3600000), w = "일월화수목금토"[k.getUTCDay()];
+  return `${k.getUTCFullYear()}.${k.getUTCMonth() + 1}.${k.getUTCDate()}(${w}) ${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`;
+}
+
+// ── 라벨 ─────────────────────────────────────────
+const ENG = { ok: ["어학 충족", "go"], none: ["어학 조건 없음", ""], check: ["어학 확인 필요", "warn"], no: ["어학 미달", "hot"], submit: ["어학 점수 제출", "warn"] };
+const MS = { "필수": "석사 필수", "대상": "석사 대상", "우대": "석사 우대", "가능": "석사 가능" };
+const ELIG = { ok: ["지원 가능", "go"], check: ["확인 필요", "warn"], no: ["해당 없음", ""] };
+
+// ── 북마크 (이 브라우저에만 저장) ─────────────────
+let BM = new Set();
+try { BM = new Set(JSON.parse(localStorage.getItem("pj_bm") || "[]")); } catch {}
+const keyOf = (j) => j.url || `${j.company}|${j.title || j.program}`;
+function toggleBm(j) { const k = keyOf(j); BM.has(k) ? BM.delete(k) : BM.add(k); try { localStorage.setItem("pj_bm", JSON.stringify([...BM])); } catch {} }
+
+// ── 내 프로필·추천 결과 (이 브라우저에만 저장) ───────
+let P = { intro: "", areas: [], projects: [] }, REC = null, PH_DID = "";
+try {
+  const s = JSON.parse(localStorage.getItem("pj_profile") || "null");
+  if (s && Array.isArray(s.projects)) P = { intro: String(s.intro || ""), areas: Array.isArray(s.areas) ? s.areas : [], projects: s.projects };
+  REC = JSON.parse(localStorage.getItem("pj_rec") || "null");
+} catch {}
+
+let DATA = { jobs: [], scholarships: [], scholar_past: [], areas: [] };
+const F = { area: "전체", company: null, q: "" };
+
+// ── 카드 ─────────────────────────────────────────
+function badgeOf(j, closed) {
+  if (closed) return "마감";
+  const d = parseD(j.deadline);
+  if (d) return dday(d);
+  return /상시|수시/.test(j.deadline_note || "") ? "상시 채용" : "마감일 확인";
+}
+function jobTags(j, full) {
+  const t = [];
+  if (j.level) t.push(h("span", { class: "tag" }, j.level));
+  if (j.exp_need === 0) t.push(h("span", { class: "tag go" }, full ? "졸업 후 바로 지원 가능" : "바로 지원"));
+  else if (typeof j.exp_need === "number") t.push(h("span", { class: "tag warn" }, `경력 ${j.exp_need}년 더`));
+  if (MS[j.masters]) t.push(h("span", { class: "tag ms" }, MS[j.masters]));
+  if (full && ENG[j.english_ok]) t.push(h("span", { class: "tag " + ENG[j.english_ok][1] }, ENG[j.english_ok][0]));
+  if (j.fit_me === 2) t.push(h("span", { class: "tag go" }, "내 경험과 맞음"));
+  if (full && j.verified === null) t.push(h("span", { class: "tag warn" }, "원문 미확인"));
+  return t;
+}
+function bmBtn(j, after) {
+  const b = h("button", { class: "bm", "aria-label": "북마크", "aria-pressed": String(BM.has(keyOf(j))) }, svg(ICON.bookmark));
+  b.onclick = (e) => { e.stopPropagation(); toggleBm(j); b.setAttribute("aria-pressed", String(BM.has(keyOf(j)))); if (after) after(); renderQuick(); };
+  return b;
+}
+function jobCard(j) {
+  const closed = isClosed(j), st = areaStyle((j.areas || [])[0]);
+  return h("div", { class: "jc" + (closed ? " closed" : "") },
+    h("button", { class: "jc-main", onclick: () => openJob(j) },
+      h("div", { class: "ban", style: `background:${st.bg}` },
+        h("span", { class: "bdg" }, badgeOf(j, closed)), svg(ICON[st.icon], "glyph"),
+        h("span", { class: "wm" }, j.company || "")),
+      h("div", { class: "ttl" }, j.title || "(제목 없음)"),
+      h("div", { class: "co" }, [j.company, j.location].filter(Boolean).join(" · ")),
+      h("div", { class: "mini" }, jobTags(j, false))),
+    bmBtn(j, () => { if ($("bmOnly").checked) renderJobs(); }));
+}
+function schBadge(s) {
+  const d = parseD(s.deadline);
+  if (s.status === "open" && d && d >= NOW) return "접수 중 " + dday(d);
+  return s.me_tag || (s.next ? String(s.next).split(" (")[0] : "모집 마감");
+}
+function schCard(s) {
+  return h("div", { class: "jc" },
+    h("button", { class: "jc-main", onclick: () => openScholar(s) },
+      h("div", { class: "ban", style: "background:linear-gradient(135deg,#FF7AA2,#B5306A)" },
+        h("span", { class: "bdg" }, schBadge(s)), svg(ICON.sch, "glyph"), h("span", { class: "wm" }, s.company || "")),
+      h("div", { class: "ttl" }, s.program || ""),
+      h("div", { class: "co" }, s.who || ""),
+      h("div", { class: "mini" }, ELIG[s.me_elig] ? h("span", { class: "tag " + ELIG[s.me_elig][1] }, ELIG[s.me_elig][0]) : null,
+        ENG[s.english_ok] ? h("span", { class: "tag " + ENG[s.english_ok][1] }, ENG[s.english_ok][0]) : null)));
+}
+
+// ── 상세 창 ──────────────────────────────────────
+function showDialog(bg, company, title, body, foot) {
+  const d = $("dlg");
+  d.replaceChildren(
+    h("div", { class: "dl-ban", style: `background:${bg}` },
+      h("button", { class: "dl-x", "aria-label": "닫기", onclick: () => d.close() }, svg(ICON.x)),
+      h("div", { class: "c" }, company), h("h3", { id: "dlgTitle" }, title)),
+    h("div", { class: "dl-body" }, body), h("div", { class: "dl-foot" }, foot));
+  d.showModal(); d.scrollTop = 0;
+}
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+function metaList(rows) {
+  const m = h("dl", { class: "meta" });
+  rows.forEach(([k, v]) => { if (v && (!Array.isArray(v) || v.length)) m.append(h("dt", {}, k), h("dd", {}, v)); });
+  return m;
+}
+function linkBtn(url) {
+  const u = safeUrl(url);
+  return u ? h("a", { class: "btn pri", href: u, target: "_blank", rel: "noopener" }, "원문 보기") : h("button", { class: "btn pri", disabled: true }, "원문 링크 없음");
+}
+function openJob(j) {
+  const closed = isClosed(j), d = parseD(j.deadline), st = areaStyle((j.areas || [])[0]);
+  let sal = null;
+  if (j.salary && j.salary.v) {
+    const s = j.salary, su = safeUrl(s.url);
+    sal = [s.v + (s.est ? " (추정)" : ""), s.note ? ` · ${s.note}` : "", s.src ? " · " : "", su ? h("a", { href: su, target: "_blank", rel: "noopener" }, s.src || "출처") : (s.src || "")];
+  }
+  const bm = h("button", { class: "btn" }, BM.has(keyOf(j)) ? "북마크 해제" : "북마크");
+  bm.onclick = () => { toggleBm(j); bm.textContent = BM.has(keyOf(j)) ? "북마크 해제" : "북마크"; renderAll(); };
+  showDialog(st.bg, [j.company, j.group].filter(Boolean).join(" · "), j.title || "", [
+    h("div", { class: "mini" }, h("span", { class: "tag " + (closed ? "" : "hot") }, badgeOf(j, closed)), jobTags(j, true)),
+    j.what ? h("p", {}, j.what) : null,
+    j.fit ? h("p", { class: "fit" }, j.fit) : null,
+    metaList([["요건", j.req], ["근무지", j.location], ["마감", [d ? fmtD(d) : null, j.deadline_note].filter(Boolean).join(" · ")],
+      ["접수 시작", j.opened], ["분야", (j.areas || []).join(", ")], ["어학", j.english], ["초봉", sal], ["관련 근거", j.keyword_hit], ["내 경험", j.fit_me_why]]),
+    h("div", { class: "src" }, [j.source, j.verified ? `${j.verified} 원문 확인` : "원문을 직접 확인하지 못한 공고입니다"].filter(Boolean).join(" · ")),
+  ], [linkBtn(j.url), bm]);
+}
+function openScholar(s) {
+  const d = parseD(s.deadline);
+  showDialog("linear-gradient(135deg,#FF7AA2,#B5306A)", s.company || "", s.program || "", [
+    h("div", { class: "mini" }, h("span", { class: "tag hot" }, schBadge(s)),
+      ELIG[s.me_elig] ? h("span", { class: "tag " + ELIG[s.me_elig][1] }, ELIG[s.me_elig][0]) : null,
+      ENG[s.english_ok] ? h("span", { class: "tag " + ENG[s.english_ok][1] }, ENG[s.english_ok][0]) : null,
+      s.verified === null ? h("span", { class: "tag warn" }, "원문 미확인") : null),
+    s.fit ? h("p", { class: "fit" }, s.fit) : null,
+    s.me_when ? h("p", {}, s.me_when) : null,
+    metaList([["대상", s.who], ["혜택", s.benefit], ["마감", d ? fmtD(d) : null], ["지난 모집", s.last_period], ["다음 모집", s.next],
+      ["모집 분야", (s.fields || []).map((f) => f.n + (f.p ? " ●" : "")).join(", ")], ["지원 조건", (s.req || []).map((r) => h("div", {}, "· " + r))], ["어학", s.english]]),
+    h("div", { class: "src" }, "● 전력전자 관련 분야" + (s.verified ? ` · ${s.verified} 원문 확인` : "")),
+  ], [linkBtn(s.url), h("button", { class: "btn", onclick: () => $("dlg").close() }, "닫기")]);
+}
+
+// ── 자료 거르기 ───────────────────────────────────
+function alive(j) { const d = parseD(j.deadline); return !(isClosed(j) && d && NOW - d > TWO_YEARS); }
+const openJobs = () => (DATA.jobs || []).filter((j) => alive(j) && !isClosed(j));
+function sortJobs(a, b) {
+  const ca = isClosed(a), cb = isClosed(b);
+  if (ca !== cb) return ca ? 1 : -1;
+  const da = parseD(a.deadline), db = parseD(b.deadline);
+  if (!ca) { if (!da && !db) return 0; if (!da) return 1; if (!db) return -1; return da - db; }
+  return (db || 0) - (da || 0);
+}
+function baseJobs() {
+  const q = F.q.trim().toLowerCase();
+  return (DATA.jobs || []).filter((j) => {
+    if (!alive(j)) return false;
+    if (isClosed(j) && !$("showClosed").checked) return false;
+    if ($("onlyNow").checked && j.exp_need !== 0) return false;
+    if ($("bmOnly").checked && !BM.has(keyOf(j))) return false;
+    if (F.company && j.company !== F.company) return false;
+    if (q && ![j.company, j.group, j.title, j.what, j.location, (j.areas || []).join(" ")].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+// ── 그리기 ───────────────────────────────────────
+function fillRow(secId, rowId, items) { $(secId).hidden = !items.length; $(rowId).replaceChildren(...items); }
+
+function renderQuick() {
+  const items = [["all", "전체 공고", () => goJobs({})]];
+  (DATA.areas || []).filter((a) => a !== "기타").forEach((a) => items.push([areaStyle(a).icon, a.replace(/\(.*\)/, "").replace("·", "·​"), () => goJobs({ area: a })]));
+  items.push(["sch", "산학장학생", () => { location.hash = "#scholar"; }]);
+  items.push(["bm", "북마크", () => goJobs({ bm: true }), BM.size]);
+  items.push(["me", "내 프로필", () => { location.hash = "#profile"; }]);
+  $("quick").replaceChildren(...items.map(([ic, label, fn, cnt]) =>
+    h("button", { onclick: fn }, svg(ICON[ic]), h("span", {}, label), cnt ? h("span", { class: "cnt" }, cnt) : null)));
+}
+function renderHome() {
+  renderQuick();
+  fillRow("s-rec", "r-rec", recCards());
+  const open = openJobs();
+  const by = new Map();
+  open.forEach((j) => by.set(j.company, (by.get(j.company) || 0) + 1));
+  fillRow("s-co", "r-co", [...by.entries()].sort((a, b) => b[1] - a[1]).map(([name, n], i) =>
+    h("button", { class: "cc", style: `background:${CO_BG[i % CO_BG.length]}`, onclick: () => goJobs({ company: name }) }, h("b", {}, name), h("span", {}, `${n}개 공고 접수 중`))));
+  fillRow("s-soon", "r-soon", open.filter((j) => parseD(j.deadline)).sort(sortJobs).slice(0, 12).map(jobCard));
+  fillRow("s-now", "r-now", open.filter((j) => j.exp_need === 0).sort(sortJobs).slice(0, 12).map(jobCard));
+  fillRow("s-sch", "r-sch", (DATA.scholarships || []).map(schCard));
+}
+function renderJobs() {
+  const base = baseJobs();
+  $("areaChips").replaceChildren(...["전체", ...(DATA.areas || [])].map((a) => {
+    const n = a === "전체" ? base.length : base.filter((j) => (j.areas || [])[0] === a).length;
+    return h("button", { class: "chip", "aria-pressed": String(a === F.area), onclick: () => { F.area = a; renderJobs(); } }, a, h("span", { class: "n" }, n));
+  }));
+  const act = [];
+  if (F.company) act.push(h("button", { class: "active", onclick: () => { F.company = null; renderJobs(); } }, `회사: ${F.company} ✕`));
+  if (F.q.trim()) act.push(h("button", { class: "active", onclick: () => { F.q = ""; $("searchIn").value = ""; renderJobs(); } }, `검색: ${F.q.trim()} ✕`));
+  $("activeFilters").replaceChildren(...act);
+  const list = base.filter((j) => F.area === "전체" || (j.areas || [])[0] === F.area).sort(sortJobs);
+  $("jobCount").textContent = `${list.length}건 · 접수 중 ${list.filter((j) => !isClosed(j)).length}건`;
+  $("jobGrid").replaceChildren(...(list.length ? list.map(jobCard) : [h("p", { class: "empty" }, "조건에 맞는 공고가 없습니다.")]));
+}
+function renderScholar() {
+  const list = (DATA.scholarships || []).slice().sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1));
+  $("schGrid").replaceChildren(...(list.length ? list.map(schCard) : [h("p", { class: "empty" }, "지금 열린 모집이 없습니다.")]));
+  const tb = $("pastTable"); tb.replaceChildren(h("tr", {}, ["회사", "프로그램", "모집 기간", "다음 예상", "내 경우"].map((x) => h("th", {}, x))));
+  const past = DATA.scholar_past || [];
+  past.forEach((s) => tb.append(h("tr", { style: "cursor:pointer", onclick: () => openScholar(s) },
+    h("td", {}, h("b", {}, s.company || "")), h("td", {}, s.program || ""), h("td", {}, s.last_period || "확인 필요"),
+    h("td", {}, s.next ? String(s.next).split(" (")[0] : "—"),
+    h("td", {}, ELIG[s.me_elig] ? h("span", { class: "tag " + ELIG[s.me_elig][1] }, s.me_tag || ELIG[s.me_elig][0]) : "—"))));
+  if (!past.length) tb.append(h("tr", {}, h("td", { colspan: "5" }, "아직 모은 기록이 없습니다.")));
+}
+function renderGuide() {
+  const g = $("guide"); g.replaceChildren();
+  const block = (arr, title) => {
+    if (title && (arr || []).length) g.append(h("h3", { style: "font-size:22px; margin-top:44px" }, title));
+    (arr || []).forEach((sec) => g.append(h("h3", {}, sec.h), h("ul", {}, (sec.items || []).map((i) => h("li", {}, i)))));
+  };
+  block(DATA.guide); block(DATA.scholar_guide, "산학장학생");
+}
+function renderAll() { renderHome(); renderJobs(); renderScholar(); renderGuide(); renderProfile(); }
+
+// ── 화면 바꾸기 ───────────────────────────────────
+const VIEWS = ["home", "jobs", "scholar", "profile", "guide"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  VIEWS.forEach((x) => $("v-" + x).hidden = x !== v);
+  document.querySelectorAll(".menu a").forEach((a) => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("fab").hidden = v === "profile";
+  window.scrollTo(0, 0);
+}
+function goJobs({ area, company, now, bm, closed } = {}) {
+  F.area = area || "전체"; F.company = company || null; F.q = ""; $("searchIn").value = "";
+  $("onlyNow").checked = !!now; $("bmOnly").checked = !!bm; $("showClosed").checked = !!closed;
+  renderJobs();
+  if (location.hash === "#jobs") route(); else location.hash = "#jobs";
+}
+window.addEventListener("hashchange", route);
+$("fab").onclick = () => { location.hash = "#profile"; };
+["onlyNow", "showClosed", "bmOnly"].forEach((id) => $(id).onchange = renderJobs);
+document.querySelectorAll(".more").forEach((b) => b.onclick = () => {
+  if (b.dataset.go === "scholar" || b.dataset.go === "profile") location.hash = "#" + b.dataset.go;
+  else goJobs(b.dataset.go === "now" ? { now: true } : {});
+});
+document.querySelectorAll(".arrows button").forEach((b) => {
+  b.append(svg(b.dataset.dir === "1" ? ICON.right : ICON.left));
+  b.onclick = () => { const row = b.closest(".sec").querySelector(".row"); row.scrollBy({ left: Number(b.dataset.dir) * row.clientWidth * 0.9, behavior: "smooth" }); };
+});
+$("searchBtn").onclick = () => { const open = $("searchBox").classList.toggle("open"); if (open) $("searchIn").focus(); };
+$("searchIn").addEventListener("input", (e) => {
+  F.q = e.target.value; renderJobs();
+  if (location.hash !== "#jobs") location.hash = "#jobs";
+});
+
+fetch("/jobs.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+  DATA = d;
+  $("updated").textContent = d.updated ? `${d.updated} 갱신` : "";
+  renderAll();
+}).catch(() => { $("jobGrid").replaceChildren(h("p", { class: "empty" }, "공고 자료(jobs.json)를 불러오지 못했습니다.")); });
+route();
+
+// ── 내 프로필 ────────────────────────────────────
+fetch("/api/meta").then((r) => r.json()).then((m) => {
+  $("profDesc").textContent = m.설명 || "";
+  $("recBtn").textContent = m.버튼 || "맞는 공고 추천 받기";
+  PH_DID = m.입력안내 || "";
+}).catch(() => {});
+
+function saveP() {
+  try { localStorage.setItem("pj_profile", JSON.stringify(P)); $("savedAt").textContent = "저장됨"; }
+  catch { $("savedAt").textContent = "이 브라우저에서는 저장할 수 없습니다"; }
+}
+function clearRec() {                                       // 프로젝트가 바뀌면 지난 추천은 맞지 않는다
+  REC = null; try { localStorage.removeItem("pj_rec"); } catch {}
+  fillRow("s-rec", "r-rec", []);
+}
+const splitTech = (t) => String(t || "").split(/[,，、\n]/).map((x) => x.trim()).filter(Boolean);
+const fld = (label, input, hint) => h("label", { class: "fld" }, h("span", {}, label), input, hint ? h("small", {}, hint) : null);
+
+function renderProfile() {
+  if (document.activeElement !== $("pIntro")) $("pIntro").value = P.intro;
+  $("pAreas").replaceChildren(...(DATA.areas || []).filter((a) => a !== "기타").map((a) =>
+    h("button", { class: "chip", "aria-pressed": String(P.areas.includes(a)), onclick: () => {
+      P.areas = P.areas.includes(a) ? P.areas.filter((x) => x !== a) : [...P.areas, a]; saveP(); renderProfile();
+    } }, a)));
+  $("projGrid").replaceChildren(
+    ...P.projects.map((p, i) => {
+      const del = h("button", {}, "삭제");
+      del.onclick = () => {                                   // 두 번 눌러야 지워진다
+        if (del.dataset.sure) { P.projects.splice(i, 1); saveP(); clearRec(); renderProfile(); }
+        else { del.dataset.sure = "1"; del.textContent = "한 번 더 누르면 삭제"; }
+      };
+      return h("div", { class: "pc" },
+        h("h3", {}, p.title), p.period ? h("div", { class: "per" }, p.period) : null,
+        p.did ? h("p", {}, p.did) : h("p", { class: "miss" }, "내가 한 일이 비어 있어요"),
+        h("div", { class: "mini" }, splitTech(p.tech).map((t) => h("span", { class: "tag ms" }, t))),
+        h("div", { class: "acts" }, h("button", { onclick: () => editProject(i) }, "수정"), del));
+    }),
+    h("button", { class: "pc add", onclick: () => editProject(-1) }, "+ 프로젝트 추가"));
+  renderRec();
+}
+$("pIntro").addEventListener("input", (e) => { P.intro = e.target.value; saveP(); });
+
+function editProject(i) {
+  const p = i >= 0 ? P.projects[i] : { title: "", period: "", did: "", tech: "" };
+  const f = {
+    title: h("input", { type: "text", maxlength: "80", value: p.title, placeholder: "예) 절연형 DC/DC 컨버터 제어 펌웨어" }),
+    period: h("input", { type: "text", maxlength: "40", value: p.period || "", placeholder: "예) 2026.03 ~ 2026.08 · 캡스톤" }),
+    did: h("textarea", { maxlength: "600", placeholder: PH_DID }, p.did || ""),
+    tech: h("input", { type: "text", maxlength: "160", value: p.tech || "", placeholder: "예) TI C2000, PSFB, PLECS, 게이트 드라이버" }),
+  };
+  const err = h("p", { class: "fit", hidden: true }, "프로젝트 이름은 꼭 적어 주세요.");
+  const save = h("button", { class: "btn pri", onclick: () => {
+    const v = { title: f.title.value.trim(), period: f.period.value.trim(), did: f.did.value.trim(), tech: f.tech.value.trim() };
+    if (!v.title) { err.hidden = false; f.title.focus(); return; }
+    if (i >= 0) P.projects[i] = v; else P.projects.push(v);
+    saveP(); clearRec(); renderProfile(); $("dlg").close();
+  } }, "저장");
+  showDialog("linear-gradient(135deg,#1F5EFF,#0B2A8A)", "내 프로필", i >= 0 ? "프로젝트 수정" : "프로젝트 추가", [
+    fld("프로젝트 이름", f.title), fld("기간·성격 (선택)", f.period),
+    fld("내가 한 일", f.did, "무엇을 직접 설계하고, 만들고, 측정했는지 적어 주세요. 이 내용으로 공고의 업무와 맞춰 봅니다."),
+    fld("쓴 기술·도구", f.tech, "쉼표로 나눠 적어 주세요."), err,
+  ], [save, h("button", { class: "btn", onclick: () => $("dlg").close() }, "취소")]);
+  f.title.focus();
+}
+
+// ── 공고 추천 (AI) — functions/api/ask.js 를 그대로 씀 ──
+const norm = (s) => String(s || "").toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+const GENERIC = ["설계", "개발", "회로", "전력전자"];        // _config.js 의 '고르는 규칙 3' 과 같은 말
+// 영문·숫자 낱말은 앞뒤가 다른 영문·숫자와 붙어 있으면 다른 말로 본다 ('LDC' 는 'BLDC' 안에서 찾지 않는다).
+// 'DC/DC'·'DC-DC'·'DCDC' 는 같은 말로 본다.
+const spaced = (s) => " " + String(s || "").toLowerCase().replace(/[^0-9a-z가-힣]+/g, " ").trim() + " ";
+function has(text, w) {
+  const t = spaced(w).trim();
+  const re = new RegExp((/^[0-9a-z]/.test(t) ? "(?<![0-9a-z])" : "") + t.split(" ").join(" ?") + (/[0-9a-z]$/.test(t) ? "(?![0-9a-z])" : ""));
+  return re.test(text);
+}
+const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n) + "…" : s; };
+function profileText() {
+  const L = ["[프로필]"];
+  if (P.intro.trim()) L.push("소개: " + P.intro.trim());
+  if (P.areas.length) L.push("관심 분야: " + P.areas.join(", "));
+  if (!P.projects.length) L.push("프로젝트: (없음)");
+  P.projects.forEach((p, i) => L.push(`프로젝트 ${i + 1}: ${p.title}${p.period ? ` (${p.period})` : ""}`, `- 한 일: ${p.did || "(안 적음)"}`, `- 쓴 기술: ${p.tech || "(안 적음)"}`));
+  return L.join("\n");
+}
+function recCards() {
+  if (!REC || !Array.isArray(REC.items)) return [];
+  return REC.items.map((it) => {
+    const j = (DATA.jobs || []).find((x) => keyOf(x) === it.key);
+    return j ? h("div", { class: "rec" }, jobCard(j), h("div", { class: "why" },
+      h("div", { class: "mini" }, (it.words || []).map((w) => h("span", { class: "tag ms" }, w))),
+      h("p", {}, "근거 프로젝트 · " + (it.from || []).join(", ")))) : null;
+  }).filter(Boolean);
+}
+function msgCard(kind, tag, text) { return h("div", { class: kind === "ask" ? "card askback" : "card" }, h("div", { class: "tg" }, tag), h("div", { class: "bd" }, text)); }
+function renderRec(msg) {
+  if (msg) { $("recOut").replaceChildren(msg); return; }
+  if (!REC) { $("recOut").replaceChildren(); return; }
+  const cards = recCards(), kids = [];
+  if (cards.length) kids.push(h("div", { class: "sec-h", style: "margin-top:34px" }, h("h2", {}, "추천 공고"), h("span", { class: "saved" }, `${REC.at} 추천 · 프로젝트 글과 공고 글에 같이 나오는 말만 보여 줍니다`)));
+  if (cards.length) kids.push(h("div", { class: "grid" }, cards));
+  else kids.push(msgCard("", "추천 결과", "지금 모아 둔 공고 가운데에는 프로젝트에 적은 기술과 겹치는 공고를 찾지 못했습니다.\n'쓴 기술·도구'를 더 구체적으로 적으면 다시 맞춰 볼 수 있어요."));
+  $("recOut").replaceChildren(...kids);
+}
+async function recommend() {
+  const sent = (DATA.jobs || []).filter(alive).sort(sortJobs);          // 접수 중인 공고가 앞에 온다
+  const list = sent.map((j, i) => `${i + 1} | ${isClosed(j) ? "마감" : "접수중"} | ${j.company} | ${cut(j.title, 70)} | 업무: ${cut(j.what, 170)} | 요건: ${cut(j.req, 110)}`);
+  const 입력 = profileText() + "\n\n[공고 목록]\n" + list.join("\n");
+  $("recBtn").disabled = true; renderRec(msgCard("", "추천", "프로필과 공고를 맞춰 보는 중…"));
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ 입력 }) });
+    const d = await r.json();
+    if (d.상태 === "물음") { renderRec(msgCard("ask", "먼저 확인할 것", d.내용 || "프로젝트를 하나 적어 주세요.")); return; }
+    if (d.상태 === "오류") { renderRec(msgCard("", "실패", d.내용 || "지금은 추천할 수 없습니다.")); return; }
+    // 답은 한 줄에 "번호 | 겹치는 말". AI 가 적은 말이 프로젝트 글과 공고 글 양쪽에
+    // 실제로 있을 때만 남긴다 (프로필에 없는 경험을 지어낸 추천은 여기서 걸러진다).
+    const projS = P.projects.map((p) => spaced(`${p.title} ${p.did} ${p.tech}`));
+    const items = [], seen = new Set();
+    String(d.내용 || "").split("\n").forEach((line) => {
+      const m = line.match(/^\s*\[?(\d{1,3})\]?\s*[|｜]\s*(.+)$/);
+      const j = m ? sent[Number(m[1]) - 1] : null;
+      if (!j || seen.has(j)) return;
+      const jobS = spaced(`${j.title} ${j.what} ${j.req}`), words = [], from = [];
+      const hits = (w) => {                                  // 이 말이 공고 글에도 있고, 어느 프로젝트 글에도 있는가
+        const n = norm(w);
+        if (n.length < 2 || GENERIC.includes(n) || !has(jobS, w)) return [];
+        return P.projects.filter((p, i) => has(projS[i], w)).map((p) => p.title);
+      };
+      m[2].split(/[,，、|｜]/).map((w) => w.trim()).forEach((w) => {
+        // 구절이 통째로 안 맞으면('3상 모터구동 인버터') 낱말로 나눠 다시 본다('3상', '인버터')
+        (hits(w).length ? [w] : w.split(/\s+/)).forEach((x) => {
+          const t = hits(x);
+          if (!t.length || words.includes(x)) return;
+          words.push(x); t.forEach((name) => { if (!from.includes(name)) from.push(name); });
+        });
+      });
+      if (words.length) { seen.add(j); items.push({ key: keyOf(j), words, from, open: !isClosed(j) }); }
+    });
+    items.sort((x, y) => (y.open - x.open) || (y.words.length - x.words.length));   // 접수 중 먼저, 겹치는 말 많은 순
+    const k = new Date(Date.now() + 9 * 3600000);
+    REC = { at: `${k.getUTCMonth() + 1}/${k.getUTCDate()}`, items: items.slice(0, 3).map(({ key, words, from }) => ({ key, words, from })) };
+    try { localStorage.setItem("pj_rec", JSON.stringify(REC)); } catch {}
+    renderRec(); renderHome();
+  } catch { renderRec(msgCard("", "실패", "연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요.")); }
+  finally { $("recBtn").disabled = false; }
+}
+$("recBtn").addEventListener("click", recommend);
+</script>
+</body>
+</html>
