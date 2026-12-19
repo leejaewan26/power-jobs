@@ -116,8 +116,15 @@ function inRegion(str) {
   return profile.regions.some((r) => (REGION_RE[r] || new RegExp(r)).test(str));
 }
 const profileText = () =>
-  [profile.major, profile.intro, profile.certs, ...(profile.experiences || []).flatMap((e) => [e.name, e.did, e.skills])]
+  [profile.major, profile.grade, profile.intro, profile.certs, ...(profile.experiences || []).flatMap((e) => [e.name, e.did, e.skills])]
     .filter(Boolean).join("\n");
+// AI 는 서버가 꾸민 프로필 글(functions/api/ask.js 의 프로필글)에서 구절을 옮기므로, 그 꼴로도 대조한다
+const profileCheckText = () => {
+  const e = (profile.experiences || []).filter((x) => x.name || x.did || x.skills)
+    .map((x, i) => `${i + 1}. ${x.name || "(이름 없음)"} — 한 일: ${x.did || "(안 적음)"} / 쓴 기술·역량: ${x.skills || "(안 적음)"}`);
+  return [profileText(), `전공: ${profile.major}${profile.grade ? ` (${profile.grade})` : ""}`, `한 줄 소개: ${profile.intro || ""}`,
+    `자격·어학: ${profile.certs || ""}`, ...e].join("\n");
+};
 const payload = () => ({
   major: profile.major, grade: profile.grade, fields: profile.fields, intro: profile.intro, certs: profile.certs,
   experiences: (profile.experiences || []).filter((e) => e.name || e.did || e.skills),
@@ -130,6 +137,8 @@ const squash = (s) => String(s || "").toLowerCase().replace(/[\s·.,()[\]{}'"“
 function has(word, text) {
   const w = norm(word).trim();
   if (w.length < 2 || STOP.has(w)) return false;
+  // 한글 낱말은 끝 글자 하나를 뗀 줄기로도 본다 (간호사 ↔ 간호학과)
+  if (/^[가-힣]{3,}$/.test(w) && !norm(text).includes(w)) { const s = w.slice(0, -1); return !STOP.has(s) && norm(text).includes(s); }
   // 영문·숫자 낱말은 앞뒤 경계를 본다 (BLDC 안의 LDC 를 잡지 않도록)
   if (/^[a-z0-9.+#/-]+$/.test(w)) {
     const e = w.replace(/[.+#/-]/g, "\\$&");
@@ -138,7 +147,9 @@ function has(word, text) {
   return norm(text).includes(w);
 }
 const quoteIn = (q, text) => { const s = squash(q); return s.length >= 2 && squash(text).includes(s); };
-const postingText = (x) => [x.title, x.org, (x.fields || []).join(" "), x.role, x.region, x.type, x.prize, x.who, x.text].filter(Boolean).join("\n");
+// 서버가 AI 에 넣는 공고 글(functions/api/ask.js 의 공고글)과 같은 꼴
+const postingText = (x) => [`기관: ${x.org}`, `제목: ${x.title}`, x.fields?.length && `분야: ${x.fields.join(", ")}`, x.region && `근무지: ${x.region}`,
+  x.type && `고용 형태: ${x.type}`, x.end && `마감: ${x.end}`, x.prize && `상금: ${x.prize}`, x.who && `참가 자격: ${x.who}`, x.role, x.text].filter(Boolean).join("\n");
 
 // 경험 낱말이 공고에 몇 번 나오는지로 미리 줄 세운다 (AI 에 보낼 후보 40개를 고르는 데만 쓴다)
 function majorWords() {
@@ -385,7 +396,8 @@ async function renderHome() {
       const m = line.match(/^\s*(\d+)\s*\|\s*(.+)$/);
       const x = m && cands[Number(m[1]) - 1];
       if (!x) continue;
-      const words = m[2].split(/[,，、]/).map((w) => w.trim()).filter((w) => has(w, me) && has(w, postingText(x)));
+      const stem = (w) => (/^[가-힣]{3,}$/.test(w) && !(norm(me).includes(w) && norm(postingText(x)).includes(w)) ? w.slice(0, -1) : w);
+      const words = [...new Set(m[2].split(/[,，、]/).map((w) => w.trim()).filter((w) => has(w, me) && has(w, postingText(x))).map(stem))];
       if (!words.length) { dropped++; continue; }
       if (!picks.some((p) => p.x === x)) picks.push({ x, words });
       if (picks.length === 3) break;
@@ -596,9 +608,11 @@ async function analyze(btn, kind, x) {
   if (r.상태 === "물음") return (out.innerHTML = askBox(r.내용));
   if (r.상태 !== "답") return (out.innerHTML = errBox(r.내용));
   // 화면이 확인: 근거 구절이 원문에 실제로 있는 항목만 보여 준다
-  const post = postingText(x), me = profileText();
+  const post = postingText(x), me = profileCheckText();
   let dropped = 0;
-  const good = (r.맞는점 || []).filter((i) => (quoteIn(i.공고근거, post) && quoteIn(i.내근거, me)) || (dropped++, false));
+  // 전공·학년만 근거로 단 맞는 점은 누구에게나 맞는 말이라 뺀다 (_config.js 분석 규칙 1)
+  const trivial = (q) => squash(`전공: ${profile.major} (${profile.grade || ""})`).includes(squash(q));
+  const good = (r.맞는점 || []).filter((i) => (quoteIn(i.공고근거, post) && quoteIn(i.내근거, me) && !trivial(i.내근거)) || (dropped++, false));
   const gap = (r.부족한점 || []).filter((i) => quoteIn(i.공고근거, post) || (dropped++, false));
   const list = (title, arr, f) => (arr.length ? `<h3>${title}</h3><ul>${arr.map(f).join("")}</ul>` : "");
   out.innerHTML = `${r.내용 ? `<p style="margin:0 0 4px">${esc(r.내용)}</p>` : ""}

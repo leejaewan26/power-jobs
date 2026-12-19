@@ -54,7 +54,7 @@ const 설정 = {
   추천: { 스키마: 기본스키마, 토큰: 400, 온도: 0.2 },
   분석: { 스키마: 분석스키마, 토큰: 1000, 온도: 0.2 },
   자소서: { 스키마: 기본스키마, 토큰: 1500, 온도: 0.5 },
-  코치: { 스키마: 기본스키마, 토큰: 700, 온도: 0.4 },
+  코치: { 스키마: 기본스키마, 토큰: 700, 온도: 0.3 },
   분야: { 스키마: 기본스키마, 토큰: 80, 온도: 0 },
 };
 
@@ -223,8 +223,20 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  const 원시 = 결과 && 결과.response !== undefined ? 결과.response : 결과;
-  const 구조 = 객체로(원시) || {};
+  let 원시 = 결과 && 결과.response !== undefined ? 결과.response : 결과;
+  let 구조 = 객체로(원시) || {};
+  // 추천·분석·자소서의 멈추는 지점은 위에서 코드가 이미 확인했다. 그런데도 되물으면 한 번만 다시 부른다.
+  if (구조.status === "ask" && ["추천", "분석", "자소서"].includes(이름)) {
+    try {
+      const 다시 = await env.AI.run(모델, {
+        messages: [...메시지, { role: "assistant", content: JSON.stringify(구조) },
+          { role: "user", content: "필요한 정보는 위에 모두 있습니다. 되묻지 말고 status 를 answer 로 두고 해야 할 일을 하세요." }],
+        max_tokens: 토큰, temperature: 온도, response_format: { type: "json_schema", json_schema: 스키마 },
+      });
+      const r = 다시 && 다시.response !== undefined ? 다시.response : 다시;
+      if (객체로(r)) { 원시 = r; 구조 = 객체로(r); }
+    } catch { /* 첫 답을 그대로 쓴다 */ }
+  }
   const 내용 = typeof 구조.text === "string" ? 구조.text.trim() : typeof 원시 === "string" ? 원시.trim() : "";
   const 본문 = { 상태: 구조.status === "ask" ? "물음" : "답", 내용: 내용 || "답을 만들지 못했어요. 다시 시도해 주세요." };
   if (이름 === "분석" && 본문.상태 === "답") {
